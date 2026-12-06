@@ -43,5 +43,11 @@ list(
   tar_target(permits_geocoded, geocode_permits(permits, property_points)),
   tar_target(permits_located, locate_permits(permits_geocoded, neighbourhoods)),
   
-  tar_target(permit_map_anim, anim_permit_map(permits_located, outline), format = "file")
+  tar_target(permit_map_anim, anim_permit_map(permits_located, outline), format = "file"),
+  
+  tar_target(hexes, hex_grid(outline)),
+  tar_target(
+    hex_units,
+    units_by_hex(permits_located, hexes, end_month = last_complete_month(permits_located$issue_date))
+  )
 )
