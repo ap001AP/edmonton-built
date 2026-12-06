@@ -4,10 +4,12 @@
 # as files, so downstream steps rerun only when a download changes.
 # Downloads refresh on age: permits weekly, property address points and
 # neighbourhood boundaries every 30 days. Force a refresh with
-# targets::tar_invalidate(name).
+# targets::tar_invalidate(name). sf is loaded for every target so that
+# sf objects read back from the store subset correctly.
 
 library(targets)
 
+tar_option_set(packages = "sf")
 tar_source("R")
 
 neighbourhoods_id <- "65fr-66s6"
@@ -39,5 +41,7 @@ list(
   tar_target(outline, city_outline(neighbourhoods)),
   
   tar_target(permits_geocoded, geocode_permits(permits, property_points)),
-  tar_target(permits_located, locate_permits(permits_geocoded, neighbourhoods))
+  tar_target(permits_located, locate_permits(permits_geocoded, neighbourhoods)),
+  
+  tar_target(permit_map_anim, anim_permit_map(permits_located, outline), format = "file")
 )
