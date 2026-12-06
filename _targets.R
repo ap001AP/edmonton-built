@@ -49,5 +49,6 @@ list(
   tar_target(
     hex_units,
     units_by_hex(permits_located, hexes, end_month = last_complete_month(permits_located$issue_date))
-  )
+  ),
+  tar_target(growing_up_render, render_growing_up(hex_units), format = "file")
 )
