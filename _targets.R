@@ -2,8 +2,9 @@
 # Pipeline definition for edmonton-built. Run with targets::tar_make()
 # and inspect with targets::tar_visnetwork(). Raw downloads are tracked
 # as files, so downstream steps rerun only when a download changes.
-# Downloads refresh on age: permits weekly, neighbourhood boundaries
-# every 30 days. Force a refresh with targets::tar_invalidate(name).
+# Downloads refresh on age: permits weekly, property address points and
+# neighbourhood boundaries every 30 days. Force a refresh with
+# targets::tar_invalidate(name).
 
 library(targets)
 
@@ -21,6 +22,14 @@ list(
   tar_target(permits, clean_permits(permits_raw)),
   
   tar_target(
+    properties_raw,
+    fetch_properties(),
+    format = "file",
+    cue = tarchetypes::tar_cue_age(properties_raw, as.difftime(30, units = "days"))
+  ),
+  tar_target(property_points, read_property_points(properties_raw)),
+  
+  tar_target(
     neighbourhoods_raw,
     fetch_neighbourhoods(neighbourhoods_id),
     format = "file",
@@ -29,5 +38,6 @@ list(
   tar_target(neighbourhoods, read_neighbourhoods(neighbourhoods_raw)),
   tar_target(outline, city_outline(neighbourhoods)),
   
-  tar_target(permits_located, locate_permits(permits, neighbourhoods))
+  tar_target(permits_geocoded, geocode_permits(permits, property_points)),
+  tar_target(permits_located, locate_permits(permits_geocoded, neighbourhoods))
 )
