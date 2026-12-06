@@ -1,0 +1,23 @@
+# edmonton-built
+# Ignored: RStudio session state, local secrets, the targets cache,
+# pulled and processed data, rendered outputs, and the built site.
+# Only the README hero animation is committed from output/.
+
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.DS_Store
+
+_targets/
+
+data/raw/
+data/processed/
+
+output/*
+!output/hero.gif
+
+site/_site/
+site/.quarto/
+site/*_files/
