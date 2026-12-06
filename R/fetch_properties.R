@@ -3,7 +3,9 @@
 # Information (Current Calendar Year) dataset (Socrata id dkk9-cj3x):
 # house number, street name and coordinates only. Builds one point per
 # normalized address, averaging properties that share an address
-# (condo units in one building). Used to geocode permits by address.
+# (condo units in one building), with the numeric house number and the
+# street kept as columns for nearest-number matching. Used to geocode
+# permits by address.
 
 properties_id <- "dkk9-cj3x"
 
@@ -29,6 +31,10 @@ summarise_property_points <- function(raw) {
       longitude = mean(longitude),
       n_properties = dplyr::n(),
       .by = address_key
+    ) |>
+    dplyr::mutate(
+      house_num = house_number(sub("\\|.*$", "", address_key)),
+      street = sub("^[^|]*\\|", "", address_key)
     )
 }
 

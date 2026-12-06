@@ -40,21 +40,48 @@ test_that("properties sharing an address become one averaged point", {
   ten <- out[out$address_key == "10|A STREET NW", ]
   expect_equal(ten$latitude, 53.51)
   expect_equal(ten$n_properties, 2L)
+  expect_equal(ten$house_num, 10L)
+  expect_equal(ten$street, "A STREET NW")
 })
 
-test_that("geocoding fills only missing coordinates and records the source", {
+property_fixture <- function() {
+  summarise_property_points(tibble::tibble(
+    house_number = c("100", "200", "18402", "18460"),
+    street_name = c("A STREET NW", "A STREET NW", "72 AVENUE NW", "72 AVENUE NW"),
+    latitude = c("53.50", "53.51", "53.60", "53.61"),
+    longitude = c("-113.50", "-113.51", "-113.60", "-113.61")
+  ))
+}
+
+test_that("exact address matches fill only missing coordinates", {
   permits <- tibble::tibble(
-    address = c("1 - A STREET NW", "2 - A STREET NW", "3 - A STREET NW", "7, 2 - A STREET NW"),
-    latitude = c(53.1, NA, NA, NA),
-    longitude = c(-113.1, NA, NA, NA)
+    address = c("100 - A STREET NW", "200 - A STREET NW", "7, 200 - A STREET NW"),
+    latitude = c(53.1, NA, NA),
+    longitude = c(-113.1, NA, NA)
   )
-  points <- tibble::tibble(
-    address_key = c("1|A STREET NW", "2|A STREET NW"),
-    latitude = c(53.9, 53.5),
-    longitude = c(-113.9, -113.5)
+  out <- geocode_permits(permits, property_fixture())
+  expect_equal(out$latitude, c(53.1, 53.51, 53.51))
+  expect_equal(out$xy_source, c("coordinates", "address", "address"))
+})
+
+test_that("a new address takes the nearest house number on the same street", {
+  permits <- tibble::tibble(
+    address = c("2, 18408 - 72 AVENUE NW", "1, 18448 - 72 AVENUE NW"),
+    latitude = c(NA_real_, NA_real_),
+    longitude = c(NA_real_, NA_real_)
   )
-  out <- geocode_permits(permits, points)
-  expect_equal(out$latitude, c(53.1, 53.5, NA, 53.5))
-  expect_equal(out$longitude, c(-113.1, -113.5, NA, -113.5))
-  expect_equal(out$xy_source, c("coordinates", "address", NA, "address"))
+  out <- geocode_permits(permits, property_fixture())
+  expect_equal(out$latitude, c(53.60, 53.61))
+  expect_equal(out$xy_source, c("street", "street"))
+})
+
+test_that("street matches beyond the gap, or on unknown streets, stay unlocated", {
+  permits <- tibble::tibble(
+    address = c("450 - A STREET NW", "100 - B STREET NW", "no address"),
+    latitude = c(NA_real_, NA_real_, NA_real_),
+    longitude = c(NA_real_, NA_real_, NA_real_)
+  )
+  out <- geocode_permits(permits, property_fixture(), max_gap = 100)
+  expect_true(all(is.na(out$latitude)))
+  expect_equal(out$xy_source, c(NA_character_, NA_character_, NA_character_))
 })
