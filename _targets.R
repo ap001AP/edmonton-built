@@ -19,7 +19,7 @@ list(
     cue = tarchetypes::tar_cue_age(permits_raw, as.difftime(7, units = "days"))
   ),
   tar_target(permits, clean_permits(permits_raw)),
-
+  
   tar_target(
     neighbourhoods_raw,
     fetch_neighbourhoods(neighbourhoods_id),
@@ -27,5 +27,7 @@ list(
     cue = tarchetypes::tar_cue_age(neighbourhoods_raw, as.difftime(30, units = "days"))
   ),
   tar_target(neighbourhoods, read_neighbourhoods(neighbourhoods_raw)),
-  tar_target(outline, city_outline(neighbourhoods))
+  tar_target(outline, city_outline(neighbourhoods)),
+  
+  tar_target(permits_located, locate_permits(permits, neighbourhoods))
 )
