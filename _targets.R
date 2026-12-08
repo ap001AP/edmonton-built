@@ -2,8 +2,10 @@
 # Pipeline definition for edmonton-built. Run with targets::tar_make()
 # and inspect with targets::tar_visnetwork(). Raw downloads are tracked
 # as files, so downstream steps rerun only when a download changes.
-# Downloads refresh on age: permits weekly, property address points and
-# neighbourhood boundaries every 30 days. Force a refresh with
+# Downloads refresh on age: permits weekly; property address points,
+# neighbourhood boundaries, AESO load and streetlights every 30 days.
+# Run from a clean session with targets::tar_make(callr_function = NULL)
+# so the 3D render can open its window. Force a refresh with
 # targets::tar_invalidate(name). sf is loaded for every target so that
 # sf objects read back from the store subset correctly.
 
@@ -72,5 +74,9 @@ list(
     format = "file",
     cue = tarchetypes::tar_cue_age(streetlights_raw, as.difftime(30, units = "days"))
   ),
-  tar_target(streetlights, clean_streetlights(streetlights_raw))
+  tar_target(streetlights, clean_streetlights(streetlights_raw)),
+  
+  tar_target(units_by_year, yearly_units(permits)),
+  tar_target(load_by_year, yearly_load(edmonton_load)),
+  tar_target(growth_vs_load_chart, save_growth_vs_load(units_by_year, load_by_year), format = "file")
 )
