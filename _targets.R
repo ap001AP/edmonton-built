@@ -64,5 +64,13 @@ list(
     format = "file",
     cue = tarchetypes::tar_cue_age(aeso_raw, as.difftime(30, units = "days"))
   ),
-  tar_target(edmonton_load, read_load_files(aeso_raw, area = 60))
+  tar_target(edmonton_load, read_load_files(aeso_raw, area = 60)),
+  
+  tar_target(
+    streetlights_raw,
+    fetch_streetlights(),
+    format = "file",
+    cue = tarchetypes::tar_cue_age(streetlights_raw, as.difftime(30, units = "days"))
+  ),
+  tar_target(streetlights, clean_streetlights(streetlights_raw))
 )
