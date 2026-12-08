@@ -50,5 +50,19 @@ list(
     hex_units,
     units_by_hex(permits_located, hexes, end_month = last_complete_month(permits_located$issue_date))
   ),
-  tar_target(growing_up_render, render_growing_up(hex_units), format = "file")
+  tar_target(growing_up_render, render_growing_up(hex_units), format = "file"),
+  
+  tar_target(lag_data, lag_cohort(permits)),
+  tar_target(lag_fit, fit_lag(lag_data)),
+  tar_target(lag_curves, tidy_lag(lag_fit)),
+  tar_target(lag_medians_table, lag_medians(lag_fit)),
+  tar_target(permit_lag_chart, save_permit_lag(lag_curves, lag_medians_table), format = "file"),
+  
+  tar_target(
+    aeso_raw,
+    fetch_aeso_load(),
+    format = "file",
+    cue = tarchetypes::tar_cue_age(aeso_raw, as.difftime(30, units = "days"))
+  ),
+  tar_target(edmonton_load, read_load_files(aeso_raw, area = 60))
 )
